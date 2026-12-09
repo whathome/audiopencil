@@ -183,7 +183,7 @@ The palette is a single warm accent over neutral, appearance-aware system greys,
 
 ### Hierarchy
 - **Display** (New York bold, 30 pt): the page title on every main-window page. Exactly one per page.
-- **Headline** (New York bold, 22–24 pt): sheet and walkthrough titles, such as "Your review board is ready" or a writing prompt. The sidebar wordmark uses New York semibold at 18 pt.
+- **Headline** (New York bold, 22–24 pt): sheet and walkthrough titles, such as "Your review board is ready" or a writing prompt. The persistent toolbar wordmark uses native SF semibold at 15 pt beside a 26 pt app icon.
 - **Written** (New York regular, 15 pt, 3 pt extra line spacing): the user's words: the last dictation, the note preview in the review sheet, and the writing-sample editor.
 - **Subtitle** (SF regular, 15 pt, secondary): the single sentence under each page title.
 - **Title** (SF semibold, 13 pt): item names within cards, such as gesture names, style names and prompt titles.
@@ -199,7 +199,7 @@ The palette is a single warm accent over neutral, appearance-aware system greys,
 
 ## Layout
 
-The main window is a two-column split: a sidebar of 220 pt, which becomes a 64 pt icon rail when collapsed or when the window is narrower than 760 pt, and a detail page. The window's minimum size is 520 × 560 pt. Its maximum width follows the useful page width plus the sidebar: 845 pt for Settings and 1,201 pt for content pages, reduced by 156 pt when the sidebar is explicitly collapsed. Height remains freely resizable.
+The main window has a persistent unified macOS toolbar containing the native window controls, a separate sidebar toggle, and the noninteractive Audio Pencil icon and native sans-serif wordmark. Branding has no shared control background and stays visible on every page and in both sidebar states. Below it is a two-column split: a sidebar of 220 pt, which becomes a navigation-only 64 pt icon rail when collapsed or when the window is narrower than 760 pt, and a detail page. The window's minimum size is 520 × 560 pt. Its maximum width follows the useful page width plus the sidebar: 845 pt for Settings and 1,201 pt for content pages, reduced by 156 pt when the sidebar is explicitly collapsed. Height remains freely resizable.
 
 Pages use a 24 pt margin and a 980 pt maximum content width, aligned to the leading edge, never centred. The stack rhythm is 18 pt between page sections and 16 pt between cards. Inside a card it's 16 pt of padding and 10 pt between elements. Grids of cards use 14 pt gutters.
 
