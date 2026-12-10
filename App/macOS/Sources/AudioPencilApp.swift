@@ -9,6 +9,7 @@ struct AudioPencilApp: App {
         Window("Audio Pencil", id: "main") {
             MainWindow(app: delegate.app)
         }
+        .windowToolbarStyle(.unified)
         .windowResizability(.contentSize)
         .commands {
             // Command-number shortcuts follow the sidebar order.

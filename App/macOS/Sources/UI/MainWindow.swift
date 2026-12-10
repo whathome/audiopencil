@@ -48,8 +48,8 @@ struct MainWindow: View {
             HStack(spacing: 0) {
                 Sidebar(app: app, rail: rail)
                     .frame(width: rail ? SidebarWindowLayout.railWidth : SidebarWindowLayout.sidebarWidth)
-                    .background(SidebarMaterial().ignoresSafeArea())
-                Divider().ignoresSafeArea()
+                    .background(SidebarMaterial())
+                Divider()
                 VStack(spacing: 0) {
                     if app.page != .dictation, app.dictation.isActive || app.recordings.isProcessing {
                         RecorderActivityStatus(app: app)
@@ -93,11 +93,22 @@ struct MainWindow: View {
                     .help(rail ? "Show sidebar" : "Collapse sidebar to icons")
                     .accessibilityLabel(rail ? "Show sidebar" : "Collapse sidebar")
                 }
+                if #available(macOS 26.0, *) {
+                    ToolbarItem(placement: .navigation) {
+                        AppBrand()
+                    }
+                    .sharedBackgroundVisibility(.hidden)
+                } else {
+                    ToolbarItem(placement: .navigation) {
+                        AppBrand()
+                    }
+                }
             }
         }
         .frame(minWidth: 520, maxWidth: maximumWidth, minHeight: 560, maxHeight: .infinity)
         .toolbar(removing: .title)
-        .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
+        .toolbarBackground(.bar, for: .windowToolbar)
+        .toolbarBackgroundVisibility(.visible, for: .windowToolbar)
     }
 
     private func toggleSidebar(rail: Bool) {
@@ -123,6 +134,27 @@ struct MainWindow: View {
     }
 }
 
+private struct AppBrand: View {
+    var body: some View {
+        HStack(spacing: 10) {
+            // Read the bundle directly rather than Launch Services' potentially stale icon.
+            Image(nsImage: Bundle.main.image(forResource: "AppIcon") ?? NSApp.applicationIconImage)
+                .resizable()
+                .frame(width: 26, height: 26)
+                .accessibilityHidden(true)
+            Text("Audio Pencil")
+                .font(.system(size: 15, weight: .semibold))
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .padding(.leading, 12)
+        .padding(.trailing, 8)
+        .frame(height: 36)
+        .fixedSize()
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// The translucent sidebar background macOS uses for source lists.
 private struct SidebarMaterial: NSViewRepresentable {
     func makeNSView(context: Context) -> NSVisualEffectView {
@@ -144,10 +176,7 @@ private struct Sidebar: View {
     private let setupPages: [Page] = [.settings]
 
     var body: some View {
-        VStack(alignment: rail ? .center : .leading, spacing: 2) {
-            header
-                .padding(.top, 40) // clear of the traffic lights and the sidebar button
-                .padding(.bottom, 12)
+        VStack(alignment: rail ? .center : .leading, spacing: rail ? 8 : 2) {
             ForEach(mainPages) { row($0) }
             Spacer().frame(height: 14)
             ForEach(setupPages) { row($0) }
@@ -155,33 +184,14 @@ private struct Sidebar: View {
             footer
         }
         .padding(.horizontal, rail ? 8 : 10)
+        .padding(.top, 24)
         .padding(.bottom, 14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: rail ? .top : .topLeading)
     }
 
-    private var header: some View {
-        HStack(spacing: 10) {
-            // From the bundle directly: the system's cached app icon can be a stale placeholder.
-            Image(nsImage: Bundle.main.image(forResource: "AppIcon") ?? NSApp.applicationIconImage)
-                .resizable()
-                .frame(width: rail ? 32 : 34, height: rail ? 32 : 34)
-            if !rail {
-                Text("Audio Pencil")
-                    .font(.system(size: 18, weight: .semibold, design: .serif))
-                    .lineLimit(1)
-                    .fixedSize()
-            }
-        }
-        .padding(.horizontal, rail ? 0 : 6)
-    }
-
     @ViewBuilder
     private var footer: some View {
-        if rail {
-            Image(systemName: "lock.fill")
-                .foregroundStyle(.secondary)
-                .help("Private, on-device")
-        } else {
+        if !rail {
             VStack(alignment: .leading, spacing: 2) {
                 Label("Private, on-device", systemImage: "lock.fill").foregroundStyle(.secondary)
                 Text("Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "–")")
